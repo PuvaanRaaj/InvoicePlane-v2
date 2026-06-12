@@ -8,12 +8,14 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use InvalidArgumentException;
 use Modules\Core\Support\DateHelpers;
 use Modules\Invoices\Enums\InvoiceStatus;
 use Modules\Invoices\Models\Invoice;
+use Modules\Invoices\Services\InvoiceCopyService;
 use Modules\Invoices\Services\InvoiceService;
 
 class InvoicesTable
@@ -104,6 +106,17 @@ class InvoicesTable
                             app(\Modules\Invoices\Services\InvoiceService::class)->updateInvoice($record, $data);
                         })
                         ->modalWidth('full'),
+                    Action::make('copy')
+                        ->label(trans('ip.copy_invoice'))
+                        ->icon('heroicon-o-document-duplicate')
+                        ->requiresConfirmation()
+                        ->action(function (Invoice $record) {
+                            $copy = app(InvoiceCopyService::class)->copy($record);
+                            Notification::make()
+                                ->title(trans('ip.invoice_copied'))
+                                ->success()
+                                ->send();
+                        }),
                     Action::make('download pdf')
                         ->label(trans('ip.download_pdf'))
                         ->modalDescription(

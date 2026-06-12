@@ -614,6 +614,7 @@ return [
 
     #region INVOICES
     'copy_invoice'                       => 'Copy Invoice',
+    'invoice_copied'                     => 'Invoice copied as draft',
     'create_credit_invoice'              => 'Create credit invoice',
     'create_credit_invoice_alert'        => 'Creating a credit invoice will make the current invoice <em>read-only</em> which means you will not be able to edit the invoice anymore. The credit invoice will contain the current state with all items but with negative amounts and balances.',
     'create_invoice'                     => 'Create Invoice',
