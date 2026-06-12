@@ -8,6 +8,10 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use InvalidArgumentException;
@@ -15,6 +19,9 @@ use Modules\Core\Support\DateHelpers;
 use Modules\Invoices\Enums\InvoiceStatus;
 use Modules\Invoices\Models\Invoice;
 use Modules\Invoices\Services\InvoiceService;
+use Modules\Payments\Enums\PaymentMethod;
+use Modules\Payments\Enums\PaymentStatus;
+use Modules\Payments\Services\PaymentService;
 
 class InvoicesTable
 {
@@ -119,6 +126,60 @@ class InvoicesTable
                             \Filament\Notifications\Notification::make()
                                 ->title(trans('ip.email_sent'))
                                 ->body(trans('ip.invoice_email_sent_successfully'))
+                                ->success()
+                                ->send();
+                        }),
+                    Action::make('enter_payment')
+                        ->label(trans('ip.enter_payment'))
+                        ->icon('heroicon-o-credit-card')
+                        ->color('success')
+                        ->visible(fn (Invoice $record): bool =>
+                            ! $record->is_read_only &&
+                            in_array($record->invoice_status, [
+                                InvoiceStatus::SENT,
+                                InvoiceStatus::VIEWED,
+                                InvoiceStatus::PARTIALLY_PAID,
+                                InvoiceStatus::OVERDUE,
+                            ])
+                        )
+                        ->form([
+                            DatePicker::make('paid_at')
+                                ->label(trans('ip.paid_at'))
+                                ->required(),
+                            Select::make('payment_method')
+                                ->label(trans('ip.payment_method'))
+                                ->options(
+                                    collect(PaymentMethod::cases())
+                                        ->mapWithKeys(fn (PaymentMethod $m) => [$m->value => $m->label()])
+                                        ->toArray()
+                                )
+                                ->native(false)
+                                ->required(),
+                            Select::make('payment_status')
+                                ->label(trans('ip.payment_status'))
+                                ->options(
+                                    collect(PaymentStatus::cases())
+                                        ->mapWithKeys(fn (PaymentStatus $s) => [$s->value => $s->label()])
+                                        ->toArray()
+                                )
+                                ->native(false)
+                                ->required(),
+                            TextInput::make('payment_amount')
+                                ->label(trans('ip.payment_amount'))
+                                ->numeric()
+                                ->required(),
+                        ])
+                        ->fillForm(fn (Invoice $record): array => [
+                            'paid_at'          => now()->toDateString(),
+                            'payment_status'   => PaymentStatus::COMPLETED->value,
+                            'payment_amount'   => $record->invoice_total,
+                        ])
+                        ->action(function (Invoice $record, array $data): void {
+                            app(PaymentService::class)->createPayment(array_merge($data, [
+                                'invoice_id' => $record->id,
+                            ]));
+                            Notification::make()
+                                ->title(trans('ip.payment_entered'))
                                 ->success()
                                 ->send();
                         }),

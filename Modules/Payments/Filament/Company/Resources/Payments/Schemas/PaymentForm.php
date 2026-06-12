@@ -11,6 +11,7 @@ use Filament\Schemas;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Modules\Invoices\Enums\InvoiceStatus;
 use Modules\Invoices\Models\Invoice;
 use Modules\Payments\Enums\PaymentMethod;
 use Modules\Payments\Enums\PaymentStatus;
@@ -42,9 +43,19 @@ class PaymentForm
                                                 Select::make('invoice_id')
                                                     ->label(trans('ip.invoice'))
                                                     ->getSearchResultsUsing(function (string $search): array {
+                                                        $payable = [
+                                                            InvoiceStatus::SENT->value,
+                                                            InvoiceStatus::VIEWED->value,
+                                                            InvoiceStatus::PARTIALLY_PAID->value,
+                                                            InvoiceStatus::OVERDUE->value,
+                                                        ];
+
                                                         return Invoice::with('customer')
-                                                            ->where('invoice_number', 'like', "%{$search}%")
-                                                            ->orWhereHas('customer', fn ($q) => $q->where('company_name', 'like', "%{$search}%"))
+                                                            ->whereIn('invoice_status', $payable)
+                                                            ->where(fn ($q) => $q
+                                                                ->where('invoice_number', 'like', "%{$search}%")
+                                                                ->orWhereHas('customer', fn ($q) => $q->where('company_name', 'like', "%{$search}%"))
+                                                            )
                                                             ->limit(50)
                                                             ->get()
                                                             ->pluck('invoice_number', 'id')

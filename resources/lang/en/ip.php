@@ -663,6 +663,8 @@ return [
     'invoice_status_sent'                => 'Sent',
     'invoice_status_viewed'              => 'Viewed',
     'cannot_delete_paid_invoice'         => 'Paid invoices cannot be deleted.',
+    'enter_payment'                      => 'Enter Payment',
+    'payment_entered'                    => 'Payment recorded successfully.',
     'invoice_sumex'                      => 'Sumex',
     'invoice_sumex_canton'               => 'Canton',
     'invoice_sumex_diagnosis'            => 'Diagnosis',
