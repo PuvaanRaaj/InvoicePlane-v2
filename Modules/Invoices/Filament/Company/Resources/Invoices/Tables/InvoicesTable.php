@@ -15,6 +15,7 @@ use Modules\Core\Support\DateHelpers;
 use Modules\Invoices\Enums\InvoiceStatus;
 use Modules\Invoices\Models\Invoice;
 use Modules\Invoices\Services\InvoiceService;
+use Filament\Notifications\Notification;
 
 class InvoicesTable
 {
@@ -104,6 +105,22 @@ class InvoicesTable
                             app(\Modules\Invoices\Services\InvoiceService::class)->updateInvoice($record, $data);
                         })
                         ->modalWidth('full'),
+                    Action::make('credit_note')
+                        ->label(trans('ip.create_credit_invoice'))
+                        ->icon('heroicon-o-receipt-refund')
+                        ->color('warning')
+                        ->visible(fn (Invoice $record): bool => ! $record->is_read_only
+                            && in_array($record->invoice_status, [InvoiceStatus::SENT, InvoiceStatus::PAID, InvoiceStatus::PARTIALLY_PAID]))
+                        ->requiresConfirmation()
+                        ->modalHeading(trans('ip.create_credit_invoice'))
+                        ->modalDescription(trans('ip.create_credit_invoice_alert'))
+                        ->action(function (Invoice $record) {
+                            app(InvoiceService::class)->issueCreditNote($record);
+                            Notification::make()
+                                ->title(trans('ip.credit_note_created'))
+                                ->success()
+                                ->send();
+                        }),
                     Action::make('download pdf')
                         ->label(trans('ip.download_pdf'))
                         ->modalDescription(
