@@ -18,6 +18,12 @@ enum InvoiceStatus: string implements LabeledEnum
         return array_column(self::cases(), 'value');
     }
 
+    /** @return self[] */
+    public static function payable(): array
+    {
+        return [self::SENT, self::VIEWED, self::PARTIALLY_PAID, self::OVERDUE];
+    }
+
     public function label(): string
     {
         return match ($this) {

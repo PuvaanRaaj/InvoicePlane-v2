@@ -135,12 +135,7 @@ class InvoicesTable
                         ->color('success')
                         ->visible(fn (Invoice $record): bool =>
                             ! $record->is_read_only &&
-                            in_array($record->invoice_status, [
-                                InvoiceStatus::SENT,
-                                InvoiceStatus::VIEWED,
-                                InvoiceStatus::PARTIALLY_PAID,
-                                InvoiceStatus::OVERDUE,
-                            ])
+                            in_array($record->invoice_status, InvoiceStatus::payable())
                         )
                         ->form([
                             DatePicker::make('paid_at')

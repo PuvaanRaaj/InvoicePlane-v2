@@ -43,12 +43,10 @@ class PaymentForm
                                                 Select::make('invoice_id')
                                                     ->label(trans('ip.invoice'))
                                                     ->getSearchResultsUsing(function (string $search): array {
-                                                        $payable = [
-                                                            InvoiceStatus::SENT->value,
-                                                            InvoiceStatus::VIEWED->value,
-                                                            InvoiceStatus::PARTIALLY_PAID->value,
-                                                            InvoiceStatus::OVERDUE->value,
-                                                        ];
+                                                        $payable = array_map(
+                                                            fn (InvoiceStatus $s) => $s->value,
+                                                            InvoiceStatus::payable()
+                                                        );
 
                                                         return Invoice::with('customer')
                                                             ->whereIn('invoice_status', $payable)
