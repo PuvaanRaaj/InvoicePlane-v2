@@ -93,6 +93,14 @@ class RelationsTable
                         })
                         ->modalWidth('full'),
                     DeleteAction::make('delete')
+                        ->hidden(fn (Relation $record): bool =>
+                            $record->invoices()->exists() ||
+                            $record->quotes()->exists() ||
+                            $record->payments()->exists() ||
+                            $record->expenses()->exists() ||
+                            $record->projects()->exists() ||
+                            $record->tasks()->exists()
+                        )
                         ->action(function (Relation $record, array $data) {
                             app(\Modules\Clients\Services\RelationService::class)->deleteRelation($record);
                         }),

@@ -105,6 +105,17 @@ class RelationService extends BaseService
 
     public function deleteRelation(Relation $relation): Relation
     {
+        if (
+            $relation->invoices()->exists() ||
+            $relation->quotes()->exists() ||
+            $relation->payments()->exists() ||
+            $relation->expenses()->exists() ||
+            $relation->projects()->exists() ||
+            $relation->tasks()->exists()
+        ) {
+            throw new \InvalidArgumentException(trans('ip.cannot_delete_relation_with_linked_records'));
+        }
+
         DB::beginTransaction();
         try {
             $relation->delete();
